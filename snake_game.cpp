@@ -1,21 +1,19 @@
-#include <stdio.h>    // For printf, scanf, FILE, fopen, etc.
-#include <stdlib.h>   // For system("cls"), rand, exit
-#include <conio.h>    // For kbhit, getch
-#include <windows.h>  // For gotoxy and console functions
-#include <time.h>     // For time, srand
-#include <ctype.h>    // For toupper
-#include <unistd.h>   // For usleep (MinGW provides this)
+#include <stdio.h>
+#include <stdlib.h>
+#include <conio.h>
+#include <windows.h>
+#include <time.h>
+#include <ctype.h>
+#include <unistd.h>
 
-// Define arrow key keycodes
 #define UP 72
 #define DOWN 80
 #define LEFT 75
 #define RIGHT 77
 
-// --- Global Variables ---
 int length;
 int life;
-int key; // Store the current direction key
+int key;
 
 struct coordinate {
     int x;
@@ -26,48 +24,48 @@ struct coordinate {
 typedef struct coordinate coordinate;
 
 coordinate head, food;
-coordinate body[500]; // One array for the whole snake
+coordinate body[500]; 
 
-// --- Function Prototypes ---
+
 void gotoxy(int x, int y);
 void load();
 void Print();
 void records();
 void move();
-void Food(coordinate tail); // Needs to know the tail to grow
+void Food(coordinate tail); 
 void score();
-void draw_border_once(); // RENAMED: This is called only one time
+void draw_border_once();
 void exit_game(int check); 
 void reset_game_state();
 void game_over();
 int score_only();
-void draw_food(); // New function to just draw the food
+void draw_food(); 
 
 
-// --- Main Function ---
+
 int main()
 {
-    // Set up the random number generator
+    
     srand(time(NULL)); 
 
-    Print(); // Show instructions
+    Print(); 
     system("cls");
-    load(); // Show loading bar
+    load(); 
     
-    life = 3;   // Set starting lives
-    reset_game_state(); // Set initial snake position
+    life = 3;   
+    reset_game_state(); 
     
-    // --- FLICKER FIX ---
-    system("cls"); // Clear the screen one last time
-    draw_border_once(); // Draw the border just once
-    Food(body[length-1]); // Place the first piece of food
+
+    system("cls"); 
+    draw_border_once(); 
+    Food(body[length-1]); 
     
-    move();     // Start the main game loop
+    move();     
     
     return 0;
 }
 
-// --- Main Game Loop (FIXED) ---
+
 void move() {
     int a, i;
     int check_collision = 0; 
@@ -75,16 +73,16 @@ void move() {
 
     while (life > 0) {
         
-        // --- 1. HANDLE INPUT ---
+        
         if (kbhit()) { 
             a = getch(); 
 
-            if (a == 27) { // 27 is ESC
+            if (a == 27) { 
                 game_over();
             }
 
             if (a == 224 || a == 0) {
-                key = getch(); // Get the *real* key code
+                key = getch(); 
 
                 if ((key == RIGHT && head.direction != LEFT) ||
                     (key == LEFT && head.direction != RIGHT) ||
@@ -96,28 +94,25 @@ void move() {
             }
         }
 
-        // --- 2. UPDATE GAME LOGIC ---
-
-        // --- FLICKER FIX ---
-        // Store the tail position *before* moving
+        
         tail = body[length - 1];
-        // Erase the old tail by drawing a space
+        
         gotoxy(tail.x, tail.y);
         printf(" ");
 
-        // Move the body
+        
         for (i = length - 1; i > 0; i--) {
             body[i] = body[i - 1];
         }
         body[0] = head;
         
-        // Move the 'head' variable to its new position
+        
         if (head.direction == RIGHT) head.x++;
         else if (head.direction == LEFT) head.x--;
         else if (head.direction == DOWN) head.y++;
         else if (head.direction == UP) head.y--;
 
-        // --- 3. CHECK FOR COLLISIONS ---
+        
         if (head.x <= 10 || head.x >= 70 || head.y <= 10 || head.y >= 30) {
             check_collision = 1;
         }
@@ -130,30 +125,25 @@ void move() {
         exit_game(check_collision); 
         check_collision = 0; 
 
-        Food(tail); // Check if food is eaten
+        Food(tail); 
 
-        // --- 4. RENDER THE GAME ---
         
-        // --- FLICKER FIX ---
-        // We only draw the parts that changed:
-        
-        // 1. Draw the new head
         gotoxy(head.x, head.y);
         if(head.direction == RIGHT) printf(">");
         else if(head.direction == LEFT) printf("<");
         else if(head.direction == UP) printf("^");
         else if(head.direction == DOWN) printf("v");
 
-        // 2. Draw the "neck" (where the head used to be)
+        
         gotoxy(body[0].x, body[0].y);
         printf("*");
         
-        // 3. Update the score display
+        
         score(); 
         
-        fflush(stdout); // Flush output to the screen
+        fflush(stdout); 
 
-        // --- 5. DELAY ---
+        
         long delay = 100000 - (length * 1000); 
         if (delay < 20000) { 
             delay = 20000;
@@ -164,7 +154,7 @@ void move() {
     game_over();
 }
 
-// --- Utility Functions ---
+
 
 void gotoxy(int x, int y) {
     COORD coord;
@@ -179,15 +169,13 @@ void load() {
     printf("Loading...");
     gotoxy(30, 15);
     for (r = 1; r <= 20; r++) {
-        usleep(50000); // 50 milliseconds
+        usleep(50000); 
         printf("%c", 177);
     }
     getch();
 }
 
-// --- Game Logic Functions ---
 
-// New function to just draw the food
 void draw_food() {
     gotoxy(food.x, food.y);
     printf("F");
@@ -198,11 +186,11 @@ void Food(coordinate tail) {
         length++; 
         body[length - 1] = tail; 
 
-        food.x = (rand() % 58) + 11; // 11 to 69
-        food.y = (rand() % 18) + 11; // 11 to 29
-        draw_food(); // Draw the new food
+        food.x = (rand() % 58) + 11; 
+        food.y = (rand() % 18) + 11; 
+        draw_food(); 
     }
-    else if (food.x == 0) { // This generates the *first* piece of food
+    else if (food.x == 0) { 
         food.x = (rand() % 58) + 11;
         food.y = (rand() % 18) + 11;
         draw_food();
@@ -213,7 +201,7 @@ void exit_game(int check) {
     if (check != 0) { 
         life--; 
         if (life > 0) {
-            // Erase the old snake
+            
             for(int i = 0; i < length; i++) {
                 gotoxy(body[i].x, body[i].y);
                 printf(" ");
@@ -232,7 +220,7 @@ void reset_game_state() {
     head.direction = RIGHT;
     key = RIGHT; 
     
-    // Set the initial body position
+    
     for (i = 0; i < length; i++) {
         body[i].x = head.x - i;
         body[i].y = head.y;
@@ -256,10 +244,10 @@ void game_over() {
 
 
 void draw_border_once() {
-    // This function is called ONCE and does NOT clear the screen.
+    
     int i;
 
-    // Draw top and bottom walls
+    
     for (i = 10; i < 71; i++) {
         gotoxy(i, 10);
         printf("!");
@@ -267,7 +255,7 @@ void draw_border_once() {
         printf("!");
     }
 
-    // Draw left and right walls
+    
     for (i = 10; i < 31; i++) {
         gotoxy(10, i);
         printf("!");
